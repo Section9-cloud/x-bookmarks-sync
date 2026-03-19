@@ -1,0 +1,14 @@
+[
+  {
+    "text": "Great thread on building event-driven systems with message queues. The comparison between RabbitMQ and Kafka for different workloads is really useful.",
+    "url": "https://x.com/sysdesigner_fake/status/1900000000000000001"
+  },
+  {
+    "text": "If you are building a developer tool, read this. The best tools reduce cognitive load, they do not add features. Less is more.",
+    "url": "https://x.com/dxengineer_fake/status/1900000000000000002"
+  },
+  {
+    "text": "Just discovered this SQLite extension that adds full-text search with BM25 ranking. Works surprisingly well for small to medium datasets. https://example.com/sqlite-fts-ext",
+    "url": "https://x.com/dbhacker_fake/status/1900000000000000003"
+  }
+]

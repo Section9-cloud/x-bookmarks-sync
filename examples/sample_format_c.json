@@ -1,0 +1,21 @@
+[
+  {
+    "tweet_id": "2000000000000000001",
+    "text": "The future of autonomous agents lies in tool use and long-horizon planning. Pure chat interfaces are a dead end for complex workflows.",
+    "author": "agentbuilder_fake",
+    "created_at": "2025-07-01T09:30:00.000Z"
+  },
+  {
+    "id": "2000000000000000002",
+    "full_text": "Unpopular opinion: most startups fail not because of bad tech, but because founders skip customer discovery. Talk to 50 people before writing a single line of code.",
+    "username": "startupcoach_fake",
+    "created_at": "2025-07-05T14:00:00.000Z"
+  },
+  {
+    "tweet_id": "2000000000000000003",
+    "text": "Published a guide on self-hosting LLMs with Ollama and vLLM. Covers hardware requirements, quantization tradeoffs, and benchmarks. https://example.com/selfhost-llm-guide",
+    "author": "localai_fake",
+    "name": "Local AI Enthusiast Fake",
+    "created_at": "2025-07-10T11:00:00.000Z"
+  }
+]

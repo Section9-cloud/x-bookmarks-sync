@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X Bookmarks Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d29;
+    --border: #2a2d3a;
+    --text: #e4e4e7;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --tag-bg: #1e293b;
+    --tag-text: #93c5fd;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .header .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+  }
+
+  /* Stat cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .stat-card .label {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .stat-card .value {
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .stat-card .value.blue { color: var(--accent); }
+  .stat-card .value.green { color: var(--accent3); }
+  .stat-card .value.purple { color: var(--accent2); }
+  .stat-card .value.amber { color: var(--accent4); }
+
+  /* Charts grid */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--muted);
+  }
+  .chart-card canvas { max-height: 300px; }
+
+  /* Tag cloud */
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .tag-pill:hover { border-color: var(--accent); background: #1e3a5f; }
+  .tag-pill.active { border-color: var(--accent); background: #1e3a5f; }
+  .tag-pill .count {
+    background: rgba(59,130,246,0.2);
+    color: var(--accent);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* Search bar */
+  .search-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .search-bar input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar .active-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+  .search-bar .active-filter .x {
+    cursor: pointer;
+    color: var(--accent5);
+    font-weight: bold;
+    margin-left: 4px;
+  }
+
+  /* Bookmarks list */
+  .bookmarks-section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .bookmark-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .bookmark-card:hover { border-color: var(--accent); }
+  .bookmark-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+  .bookmark-author {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .bookmark-date {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .bookmark-text {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bookmark-summary {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent2);
+  }
+  .bookmark-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .bookmark-tags .mini-tag {
+    font-size: 11px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 2px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .bookmark-tags .mini-tag:hover { background: #1e3a5f; }
+  .bookmark-links {
+    display: flex;
+    gap: 16px;
+    margin-top: 6px;
+  }
+  .bookmark-link {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .bookmark-link:hover { text-decoration: underline; }
+  .bookmark-article-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bookmark-author { cursor: pointer; }
+  .bookmark-author:hover { color: var(--accent); text-decoration: underline; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .pagination button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .pagination button:hover { border-color: var(--accent); }
+  .pagination button:disabled { opacity: 0.4; cursor: default; }
+  .pagination .info { color: var(--muted); font-size: 13px; line-height: 32px; }
+
+  /* Loading */
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .container { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>X Bookmarks</h1>
+  <span class="subtitle" id="headerSubtitle">Loading...</span>
+</div>
+
+<div class="container">
+  <!-- Stat cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Total Bookmarks</div>
+      <div class="value blue" id="statTotal">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">With Summary</div>
+      <div class="value green" id="statSummary">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Unique Tags</div>
+      <div class="value purple" id="statTags">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Unique Authors</div>
+      <div class="value amber" id="statAuthors">-</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>BOOKMARKS OVER TIME</h3>
+      <canvas id="timelineChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>TOP 15 TAGS</h3>
+      <canvas id="tagsChart"></canvas>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>TOP 15 AUTHORS</h3>
+      <canvas id="authorsChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>ALL TAGS</h3>
+      <div class="tag-cloud" id="tagCloud"></div>
+    </div>
+  </div>
+
+  <!-- Bookmarks browser -->
+  <div class="bookmarks-section">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search bookmarks...">
+      <div id="activeFilter" style="display:none" class="active-filter">
+        <span id="filterLabel"></span>
+        <span class="x" id="clearFilter">&times;</span>
+      </div>
+    </div>
+    <h3 id="bookmarksTitle">RECENT BOOKMARKS</h3>
+    <div id="bookmarksList"><div class="loading">Loading bookmarks...</div></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<script>
+const PAGE_SIZE = 25;
+let currentTag = null;
+let currentSearch = null;
+let currentAuthor = null;
+let currentOffset = 0;
+let totalResults = 0;
+let timelineChart, tagsChart, authorsChart;
+
+const COLORS = [
+  '#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444',
+  '#06b6d4','#ec4899','#84cc16','#f97316','#6366f1',
+  '#14b8a6','#e879f9','#facc15','#22d3ee','#fb7185'
+];
+
+async function fetchJSON(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  try {
+    const dt = new Date(d);
+    return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch { return d; }
+}
+
+async function loadStats() {
+  const data = await fetchJSON('/api/stats');
+
+  document.getElementById('statTotal').textContent = data.total;
+  document.getElementById('statSummary').textContent = data.with_summary;
+  document.getElementById('statTags').textContent = data.tags.length;
+  document.getElementById('statAuthors').textContent = data.authors.length;
+  document.getElementById('headerSubtitle').textContent =
+    `${data.total} bookmarks | ${data.tags.length} tags | ${data.authors.length} authors`;
+
+  // Timeline chart
+  const ctx1 = document.getElementById('timelineChart').getContext('2d');
+  timelineChart = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: data.timeline.map(t => t.month),
+      datasets: [{
+        label: 'Bookmarks',
+        data: data.timeline.map(t => t.cnt),
+        backgroundColor: 'rgba(59,130,246,0.6)',
+        borderColor: '#3b82f6',
+        borderWidth: 1,
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#9ca3af', maxRotation: 45, font: { size: 10 } },
+          grid: { color: 'rgba(255,255,255,0.05)' }
+        },
+        y: {
+          ticks: { color: '#9ca3af' },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          beginAtZero: true,
+        }
+      }
+    }
+  });
+
+  // Tags bar chart (top 15)
+  const top15Tags = data.tags.slice(0, 15);
+  const ctx2 = document.getElementById('tagsChart').getContext('2d');
+  tagsChart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: top15Tags.map(t => t.tag),
+      datasets: [{
+        label: 'Count',
+        data: top15Tags.map(t => t.count),
+        backgroundColor: COLORS,
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#9ca3af' },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          beginAtZero: true,
+        },
+        y: {
+          ticks: { color: '#e4e4e7', font: { size: 12 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // Authors bar chart (top 15) — clickable to filter
+  const top15Authors = data.authors.slice(0, 15);
+  const ctx3 = document.getElementById('authorsChart').getContext('2d');
+  authorsChart = new Chart(ctx3, {
+    type: 'bar',
+    data: {
+      labels: top15Authors.map(a => '@' + a.author_handle),
+      datasets: [{
+        label: 'Bookmarks',
+        data: top15Authors.map(a => a.cnt),
+        backgroundColor: COLORS.slice().reverse(),
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#9ca3af' },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          beginAtZero: true,
+        },
+        y: {
+          ticks: { color: '#e4e4e7', font: { size: 11 } },
+          grid: { display: false }
+        }
+      },
+      onClick: (evt, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          filterByAuthor(top15Authors[idx].author_handle);
+          window.scrollTo({ top: document.querySelector('.bookmarks-section').offsetTop - 20, behavior: 'smooth' });
+        }
+      }
+    }
+  });
+
+  // Tag cloud
+  const cloud = document.getElementById('tagCloud');
+  cloud.innerHTML = data.tags.map(t =>
+    `<span class="tag-pill" data-tag="${escapeHtml(t.tag)}">${escapeHtml(t.tag)} <span class="count">${t.count}</span></span>`
+  ).join('');
+
+  cloud.querySelectorAll('.tag-pill').forEach(el => {
+    el.addEventListener('click', () => filterByTag(el.dataset.tag));
+  });
+}
+
+function filterByTag(tag) {
+  currentTag = tag;
+  currentSearch = null;
+  currentAuthor = null;
+  currentOffset = 0;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('activeFilter').style.display = 'flex';
+  document.getElementById('filterLabel').textContent = `tag: ${tag}`;
+  document.querySelectorAll('.tag-pill').forEach(el => {
+    el.classList.toggle('active', el.dataset.tag === tag);
+  });
+  loadBookmarks();
+}
+
+function filterByAuthor(handle) {
+  currentAuthor = handle;
+  currentTag = null;
+  currentSearch = null;
+  currentOffset = 0;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('activeFilter').style.display = 'flex';
+  document.getElementById('filterLabel').textContent = `author: @${handle}`;
+  document.querySelectorAll('.tag-pill').forEach(el => el.classList.remove('active'));
+  loadBookmarks();
+}
+
+function clearFilter() {
+  currentTag = null;
+  currentSearch = null;
+  currentAuthor = null;
+  currentOffset = 0;
+  document.getElementById('activeFilter').style.display = 'none';
+  document.getElementById('searchInput').value = '';
+  document.querySelectorAll('.tag-pill').forEach(el => el.classList.remove('active'));
+  loadBookmarks();
+}
+
+async function loadBookmarks() {
+  const list = document.getElementById('bookmarksList');
+  list.innerHTML = '<div class="loading">Loading...</div>';
+
+  let url = `/api/bookmarks?limit=${PAGE_SIZE}&offset=${currentOffset}`;
+  if (currentTag) url += `&tag=${encodeURIComponent(currentTag)}`;
+  if (currentAuthor) url += `&author=${encodeURIComponent(currentAuthor)}`;
+  if (currentSearch) url += `&search=${encodeURIComponent(currentSearch)}`;
+
+  const data = await fetchJSON(url);
+  totalResults = data.total;
+
+  // Update title
+  const title = document.getElementById('bookmarksTitle');
+  if (currentTag) title.textContent = `BOOKMARKS TAGGED "${currentTag.toUpperCase()}" (${totalResults})`;
+  else if (currentAuthor) title.textContent = `BOOKMARKS BY @${currentAuthor.toUpperCase()} (${totalResults})`;
+  else if (currentSearch) title.textContent = `SEARCH: "${currentSearch}" (${totalResults})`;
+  else title.textContent = `ALL BOOKMARKS (${totalResults})`;
+
+  if (data.bookmarks.length === 0) {
+    list.innerHTML = '<div class="loading">No bookmarks found.</div>';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = data.bookmarks.map(b => {
+    const tags = (b.tags || []).map(t =>
+      `<span class="mini-tag" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`
+    ).join('');
+
+    const tweetUrl = b.tweet_id ? `https://x.com/i/status/${escapeHtml(b.tweet_id)}` : null;
+
+    return `<div class="bookmark-card">
+      <div class="bookmark-top">
+        <span class="bookmark-author" data-author="${escapeHtml(b.author_handle)}">@${escapeHtml(b.author_handle)}${b.author_name ? ' (' + escapeHtml(b.author_name) + ')' : ''}</span>
+        <span class="bookmark-date">${formatDate(b.bookmarked_at)}</span>
+      </div>
+      <div class="bookmark-text">${escapeHtml(b.tweet_text)}</div>
+      ${b.summary ? `<div class="bookmark-summary">${escapeHtml(b.summary)}</div>` : ''}
+      ${b.article_title ? `<div class="bookmark-article-title">${escapeHtml(b.article_title)}</div>` : ''}
+      <div class="bookmark-tags">${tags}</div>
+      <div class="bookmark-links">
+        ${b.tweet_id ? `<a class="bookmark-link" href="/md/${escapeHtml(b.tweet_id)}">View locally &rarr;</a>` : ''}
+        ${tweetUrl ? `<a class="bookmark-link" href="${tweetUrl}" target="_blank" rel="noopener">View on X &rarr;</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Wire up mini-tag clicks
+  list.querySelectorAll('.mini-tag').forEach(el => {
+    el.addEventListener('click', () => filterByTag(el.dataset.tag));
+  });
+
+  // Wire up author clicks
+  list.querySelectorAll('.bookmark-author').forEach(el => {
+    el.addEventListener('click', () => filterByAuthor(el.dataset.author));
+  });
+
+  // Pagination
+  const pag = document.getElementById('pagination');
+  const totalPages = Math.ceil(totalResults / PAGE_SIZE);
+  const currentPage = Math.floor(currentOffset / PAGE_SIZE) + 1;
+  pag.innerHTML = `
+    <button id="prevPage" ${currentPage <= 1 ? 'disabled' : ''}>Prev</button>
+    <span class="info">Page ${currentPage} of ${totalPages}</span>
+    <button id="nextPage" ${currentPage >= totalPages ? 'disabled' : ''}>Next</button>
+  `;
+  document.getElementById('prevPage').addEventListener('click', () => {
+    currentOffset = Math.max(0, currentOffset - PAGE_SIZE);
+    loadBookmarks();
+    window.scrollTo({ top: document.querySelector('.bookmarks-section').offsetTop - 20, behavior: 'smooth' });
+  });
+  document.getElementById('nextPage').addEventListener('click', () => {
+    currentOffset += PAGE_SIZE;
+    loadBookmarks();
+    window.scrollTo({ top: document.querySelector('.bookmarks-section').offsetTop - 20, behavior: 'smooth' });
+  });
+}
+
+// Search handler
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    const q = e.target.value.trim();
+    if (q.length >= 2) {
+      currentSearch = q;
+      currentTag = null;
+      currentAuthor = null;
+      currentOffset = 0;
+      document.getElementById('activeFilter').style.display = 'flex';
+      document.getElementById('filterLabel').textContent = `search: ${q}`;
+      document.querySelectorAll('.tag-pill').forEach(el => el.classList.remove('active'));
+      loadBookmarks();
+    } else if (q.length === 0) {
+      clearFilter();
+    }
+  }, 300);
+});
+
+document.getElementById('clearFilter').addEventListener('click', clearFilter);
+
+// Init
+loadStats();
+loadBookmarks();
+</script>
+</body>
+</html>

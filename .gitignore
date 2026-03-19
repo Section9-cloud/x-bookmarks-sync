@@ -1,0 +1,22 @@
+.env
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.log
+venv/
+__pycache__/
+*.pyc
+bookmarks/
+.mypy_cache/
+.pytest_cache/
+dist/
+*.egg-info/
+
+# Personal data/exports
+bookmarks_export.json
+claude_tips_filtered.*
+analysis_output.txt
+deep-research-pack/
+*RESEARCH*.md
+*-REPORT.md

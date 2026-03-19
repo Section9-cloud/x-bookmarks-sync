@@ -1,0 +1,72 @@
+[
+  {
+    "rest_id": "1800000000000000001",
+    "legacy": {
+      "full_text": "Just released an open-source tool for managing AI agents in production. Handles scheduling, retries, and observability out of the box. https://t.co/fakelink001",
+      "created_at": "2025-06-15T12:00:00.000Z",
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "https://example.com/ai-agent-manager",
+            "url": "https://t.co/fakelink001"
+          }
+        ]
+      }
+    },
+    "core": {
+      "user_results": {
+        "result": {
+          "legacy": {
+            "screen_name": "toolmaker_fake",
+            "name": "Tool Maker Fake"
+          }
+        }
+      }
+    }
+  },
+  {
+    "rest_id": "1800000000000000002",
+    "legacy": {
+      "full_text": "New paper on retrieval-augmented generation shows 40% improvement on factual accuracy benchmarks. The key insight is chunking strategy matters more than embedding model choice.",
+      "created_at": "2025-06-20T15:30:00.000Z",
+      "entities": {
+        "urls": []
+      }
+    },
+    "core": {
+      "user_results": {
+        "result": {
+          "legacy": {
+            "screen_name": "mlresearcher_fake",
+            "name": "ML Researcher Fake"
+          }
+        }
+      }
+    }
+  },
+  {
+    "rest_id": "1800000000000000003",
+    "legacy": {
+      "full_text": "Practical tips for running Kubernetes in production without burning out your on-call team. Thread below. https://t.co/fakelink003",
+      "created_at": "2025-07-01T08:00:00.000Z",
+      "entities": {
+        "urls": [
+          {
+            "expanded_url": "https://example.com/k8s-oncall-tips",
+            "url": "https://t.co/fakelink003"
+          }
+        ]
+      }
+    },
+    "core": {
+      "user_results": {
+        "result": {
+          "legacy": {
+            "screen_name": "devopseng_fake",
+            "name": "DevOps Engineer Fake"
+          }
+        }
+      }
+    }
+  }
+]
